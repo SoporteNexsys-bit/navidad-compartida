@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Administración | Navidad Compartida</title>
+<style>
+*{box-sizing:border-box}body{font-family:system-ui,Arial,sans-serif;background:#f1f7f2;color:#173b2a;margin:0;padding:24px}.wrap{max-width:900px;margin:auto}.panel{background:white;border:1px solid #d8e8dc;border-radius:16px;padding:22px;margin:16px 0}input,button{font:inherit;padding:12px;border-radius:9px;border:1px solid #b8cdbd}input{display:block;width:100%;margin:8px 0 14px}button{background:#17643c;color:white;border:0;cursor:pointer}#messages article{padding:14px 0;border-bottom:1px solid #e3ece5}#messages article:last-child{border:0}.muted{color:#64766a}.hidden{display:none}.msg{white-space:pre-wrap;overflow-wrap:anywhere}
+</style></head><body><div class="wrap"><h1>🔐 Administración de deseos</h1><p class="muted">Solo el administrador autorizado puede consultar los mensajes.</p>
+<section class="panel" id="loginPanel"><h2>Iniciar sesión</h2><form id="login"><label>Correo<input id="email" type="email" required autocomplete="username"></label><label>Contraseña<input id="password" type="password" required autocomplete="current-password"></label><button>Ingresar</button><p id="loginStatus" class="muted"></p></form></section>
+<section class="panel hidden" id="adminPanel"><button id="logout" type="button">Cerrar sesión</button><h2>Mensajes recibidos</h2><p id="loadStatus" class="muted"></p><div id="messages"></div></section></div>
+<script type="module">
+const SUPABASE_URL="https://mnbpamknnindkrqugldh.supabase.co";
+const SUPABASE_ANON_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1uYnBhbWtubmluZGtycXVnbGRoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgxMDM5MTUsImV4cCI6MjExMzY3OTkxNX0.9VwQ9Zbkdw4c9scHD3ypMQH7ANPIywJd3qU4MlxZG4Q";
+const {createClient}=await import("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm");
+const supabase=createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+const loginPanel=document.getElementById("loginPanel"),adminPanel=document.getElementById("adminPanel");
+function showAdmin(on){loginPanel.classList.toggle("hidden",on);adminPanel.classList.toggle("hidden",!on);}
+async function loadMessages(){
+ document.getElementById("loadStatus").textContent="Cargando…";
+ const {data,error}=await supabase.from("wishes").select("id,name,message,decoration,created_at").order("created_at",{ascending:false});
+ if(error){document.getElementById("loadStatus").textContent="No fue posible cargar los mensajes. Verifica que tu usuario esté autorizado como administrador.";console.error(error);return;}
+ const root=document.getElementById("messages");root.replaceChildren();
+ if(!data.length){document.getElementById("loadStatus").textContent="Todavía no hay mensajes.";return;}
+ document.getElementById("loadStatus").textContent=`Total: ${data.length} mensajes`;
+ data.forEach(w=>{const article=document.createElement("article"),title=document.createElement("strong"),date=document.createElement("div"),body=document.createElement("p");
+ title.textContent=`${w.name} ${w.decoration==="elf"?"🧝":"🔴"}`;
+ date.className="muted";date.textContent=new Date(w.created_at).toLocaleString("es-PE");
+ body.className="msg";body.textContent=w.message;article.append(title,date,body);root.append(article);});
+}
+document.getElementById("login").addEventListener("submit",async e=>{e.preventDefault();const {error}=await supabase.auth.signInWithPassword({email:document.getElementById("email").value,password:document.getElementById("password").value});document.getElementById("loginStatus").textContent=error?"No se pudo iniciar sesión. Revisa tus credenciales.":"";if(!error){showAdmin(true);await loadMessages();}});
+document.getElementById("logout").addEventListener("click",async()=>{await supabase.auth.signOut();showAdmin(false);});
+const {data:{session}}=await supabase.auth.getSession();if(session){showAdmin(true);await loadMessages();}
+</script></body></html>
