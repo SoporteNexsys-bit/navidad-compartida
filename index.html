@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#082b24">
+  <title>Navidad Compartida | Árbol de deseos</title>
+  <style>
+    :root{--green:#0b382d;--green2:#14513d;--red:#b92735;--gold:#f7d77b;--cream:#fff8e9}
+    *{box-sizing:border-box}
+    body{margin:0;min-height:100vh;color:#fff;background:radial-gradient(ellipse at 50% 0%,#23664a 0,#0b382d 48%,#061e1b 100%);font-family:system-ui,-apple-system,Segoe UI,sans-serif;overflow-x:hidden}
+    .snow,.snow:before,.snow:after{position:fixed;inset:0;pointer-events:none;content:"";background-image:radial-gradient(2px 2px at 20px 30px,#fff 98%,transparent),radial-gradient(2px 2px at 90px 130px,#fff 98%,transparent),radial-gradient(1.5px 1.5px at 170px 70px,#fff 98%,transparent),radial-gradient(2px 2px at 250px 190px,#fff 98%,transparent);background-size:280px 240px;opacity:.48;animation:snow 16s linear infinite}
+    .snow:before{animation-duration:23s;opacity:.35;transform:scale(1.3)}.snow:after{animation-duration:30s;opacity:.25;transform:scale(.8)}
+    @keyframes snow{to{background-position:0 480px}}
+    header{text-align:center;padding:34px 16px 8px;position:relative}
+    .eyebrow{letter-spacing:.18em;text-transform:uppercase;font-size:.72rem;color:#f8df9c;font-weight:800}
+    h1{font-family:Georgia,serif;font-size:clamp(2rem,6vw,4rem);line-height:1.04;margin:10px 0;color:#ffe8a8;text-shadow:0 3px 20px #0007}
+    header p{margin:0 auto;max-width:560px;color:#e2f1e7}
+    main{width:min(1100px,94vw);margin:20px auto 48px;display:grid;grid-template-columns:1.1fr .9fr;gap:22px;align-items:start}
+    .panel{background:#ffffff12;border:1px solid #ffffff2a;border-radius:24px;padding:22px;backdrop-filter:blur(8px);box-shadow:0 18px 50px #0002}
+    .tree-panel{text-align:center;min-height:580px;position:relative;overflow:hidden}
+    .tree-scene{position:relative;min-height:465px;display:flex;justify-content:center;align-items:center}
+    .tree{font-size:clamp(10rem,24vw,17rem);line-height:1.15;filter:drop-shadow(0 15px 10px #0005);user-select:none}
+    .star{position:absolute;top:3px;left:50%;transform:translateX(-50%);font-size:3rem;filter:drop-shadow(0 0 15px #ffdf74);animation:twinkle 1.8s infinite alternate}
+    @keyframes twinkle{to{transform:translateX(-50%) scale(1.16);filter:drop-shadow(0 0 25px #ffe88a)}}
+    .ornaments{position:absolute;inset:0;pointer-events:none}
+    .ornament{position:absolute;font-size:clamp(1.35rem,3vw,2rem);filter:drop-shadow(0 3px 3px #0008);animation:bob 3s ease-in-out infinite;pointer-events:auto;cursor:pointer;border:0;background:transparent;padding:0}
+    .ornament:hover{transform:scale(1.3)}
+    @keyframes bob{50%{translate:0 -5px}}
+    .elf{position:absolute;font-size:2.5rem;bottom:16px;animation:elf 2.4s ease-in-out infinite}
+    .elf.left{left:4%}.elf.right{right:4%;animation-delay:.8s}
+    @keyframes elf{50%{transform:rotate(9deg) translateY(-7px)}}
+    .counter{color:#ffe7a0;font-weight:800;margin:2px 0 0}
+    .hint{color:#d8eee0;font-size:.88rem;margin:5px 0}
+    h2{font-family:Georgia,serif;color:#ffe6a1;margin:0 0 14px;font-size:1.65rem}
+    label{display:block;font-weight:700;margin:12px 0 6px;color:#fff4d9}
+    input,textarea{width:100%;border:1px solid #ffffff50;background:#ffffff13;color:white;border-radius:12px;padding:12px 13px;font:inherit;outline:none}
+    input::placeholder,textarea::placeholder{color:#d0dfd4a8}
+    input:focus,textarea:focus{border-color:#f7d77b;box-shadow:0 0 0 3px #f7d77b22}
+    textarea{min-height:112px;resize:vertical}
+    .choices{display:flex;gap:10px;margin-top:8px}
+    .choice{flex:1;border:1px solid #ffffff55;border-radius:14px;padding:12px 8px;background:#ffffff0e;color:#fff;cursor:pointer;font:inherit}
+    .choice.selected{background:#f7d77b22;border-color:#f7d77b;box-shadow:inset 0 0 0 1px #f7d77b}
+    .choice span{display:block;font-size:1.8rem}
+    .submit{width:100%;border:0;border-radius:14px;padding:14px;margin-top:17px;background:linear-gradient(135deg,#f8df98,#e9b84f);color:#3b2810;font-size:1rem;font-weight:900;cursor:pointer;box-shadow:0 7px 20px #0003}
+    .submit:disabled{opacity:.65;cursor:wait}
+    .status{min-height:24px;margin-top:10px;font-size:.9rem;color:#ffe7a0}
+    .recent{margin-top:18px;border-top:1px solid #ffffff2b;padding-top:15px}
+    .message-list{display:grid;gap:8px;max-height:230px;overflow:auto}
+    .message{background:#ffffff12;border:1px solid #ffffff1c;border-radius:12px;padding:10px 12px;text-align:left;cursor:pointer}
+    .message strong{color:#ffe6a1}.message p{margin:4px 0 0;color:#e5f1e8;font-size:.9rem;overflow-wrap:anywhere}
+    footer{text-align:center;color:#c8dfd0;font-size:.8rem;padding:0 16px 28px}
+    dialog{border:1px solid #ffffff55;border-radius:20px;background:#104333;color:white;max-width:min(420px,90vw);padding:24px;box-shadow:0 25px 90px #0009}
+    dialog::backdrop{background:#0009;backdrop-filter:blur(4px)}
+    dialog h3{color:#ffe6a1;margin:0 0 10px;font-family:Georgia,serif;font-size:1.5rem}
+    dialog button{background:#f7d77b;color:#34230d;border:0;border-radius:10px;padding:9px 16px;font-weight:800;cursor:pointer;margin-top:12px}
+    .small{font-size:.78rem;color:#d4e7da}
+    @media(max-width:760px){main{grid-template-columns:1fr;margin-top:12px}.tree-panel{min-height:480px}.tree-scene{min-height:380px}.panel{padding:18px}.elf{font-size:2rem}}
+  </style>
+</head>
+<body>
+<div class="snow" aria-hidden="true"></div>
+<header>
+  <div class="eyebrow">Una Navidad para compartir</div>
+  <h1>El árbol de nuestros deseos</h1>
+  <p>Deja un mensaje lleno de cariño y agrega tu propia magia a nuestro árbol. ¡Cada deseo cuenta!</p>
+</header>
+<main>
+  <section class="panel tree-panel">
+    <div class="tree-scene">
+      <div class="star">⭐</div>
+      <div class="tree" aria-label="Árbol de Navidad">🎄</div>
+      <div class="ornaments" id="ornaments"></div>
+      <div class="elf left">🧝</div><div class="elf right">🧝‍♀️</div>
+    </div>
+    <div class="counter" id="counter">Cargando los deseos…</div>
+    <p class="hint">Toca una decoración para descubrir el mensaje que guarda.</p>
+  </section>
+  <section class="panel">
+    <h2>🎁 Deja tu deseo</h2>
+    <form id="wishForm">
+      <label for="name">¿Cómo te llamas?</label>
+      <input id="name" maxlength="40" required placeholder="Tu nombre" autocomplete="name">
+      <label for="message">Tu mensaje navideño</label>
+      <textarea id="message" maxlength="280" required placeholder="Que esta Navidad esté llena de alegría, amor y buenos momentos…"></textarea>
+      <label>Elige tu decoración</label>
+      <div class="choices">
+        <button class="choice selected" type="button" data-decoration="ball"><span>🔴</span>Bola navideña</button>
+        <button class="choice" type="button" data-decoration="elf"><span>🧝</span>Duende</button>
+      </div>
+      <button class="submit" id="submit" type="submit">✨ Agregar mi deseo al árbol</button>
+      <div class="status" id="status" role="status" aria-live="polite"></div>
+    </form>
+    <div class="recent">
+      <h2>💌 Deseos compartidos</h2>
+      <div class="message-list" id="messageList"><p class="small">Cargando mensajes…</p></div>
+    </div>
+  </section>
+</main>
+<footer>Hecho con cariño para compartir la magia de la Navidad ✨</footer>
+<dialog id="wishDialog">
+  <h3 id="dialogName"></h3><p id="dialogMessage"></p>
+  <button id="closeDialog">Cerrar</button>
+</dialog>
+<script type="module">
+  // Reemplaza estos dos valores con los datos de tu proyecto Supabase.
+  const SUPABASE_URL = "https://mnbpamknnindkrqugldh.supabase.co/rest/v1/";
+  const SUPABASE_ANON_KEY = "sb_publishable_zzHYuaV8fv_DjoVMZ2xg4w_OR8Uya_F";
+  const form = document.querySelector("#wishForm");
+  const nameInput = document.querySelector("#name");
+  const messageInput = document.querySelector("#message");
+  const statusEl = document.querySelector("#status");
+  const submit = document.querySelector("#submit");
+  const ornamentsEl = document.querySelector("#ornaments");
+  const listEl = document.querySelector("#messageList");
+  const counterEl = document.querySelector("#counter");
+  const dialog = document.querySelector("#wishDialog");
+  let selectedDecoration = "ball";
+  let wishes = [];
+  let supabase;
+
+  document.querySelectorAll(".choice").forEach(btn => btn.addEventListener("click", () => {
+    selectedDecoration = btn.dataset.decoration;
+    document.querySelectorAll(".choice").forEach(b => b.classList.toggle("selected", b === btn));
+  }));
+
+  function showWish(wish) {
+    document.querySelector("#dialogName").textContent = `${wish.decoration === "elf" ? "🧝" : "🔴"} ${wish.name}`;
+    document.querySelector("#dialogMessage").textContent = wish.message;
+    dialog.showModal();
+  }
+  document.querySelector("#closeDialog").addEventListener("click", () => dialog.close());
+
+  function render() {
+    counterEl.textContent = `${wishes.length} ${wishes.length === 1 ? "deseo compartido" : "deseos compartidos"} en nuestro árbol 🎄`;
+    ornamentsEl.replaceChildren();
+    listEl.replaceChildren();
+    const positions = [
+      [29,23],[49,16],[68,26],[18,39],[38,42],[60,39],[78,47],[27,58],[49,62],[69,59],
+      [39,77],[59,78],[12,68],[83,68],[50,31],[24,49],[74,34],[45,51],[58,51],[34,68]
+    ];
+    wishes.forEach((wish, index) => {
+      const pos = positions[index % positions.length];
+      const ornament = document.createElement("button");
+      ornament.className = "ornament";
+      ornament.type = "button";
+      ornament.style.left = `${pos[0]}%`;
+      ornament.style.top = `${pos[1]}%`;
+      ornament.style.animationDelay = `${(index % 7) * .2}s`;
+      ornament.textContent = wish.decoration === "elf" ? "🧝" : ["🔴","🟡","🔵","🟣","🟢"][index % 5];
+      ornament.setAttribute("aria-label", `Mensaje de ${wish.name}`);
+      ornament.addEventListener("click", () => showWish(wish));
+      ornamentsEl.append(ornament);
+
+      const item = document.createElement("button");
+      item.className = "message";
+      item.type = "button";
+      const title = document.createElement("strong");
+      title.textContent = `${wish.decoration === "elf" ? "🧝" : "🎄"} ${wish.name}`;
+      const body = document.createElement("p");
+      body.textContent = wish.message;
+      item.append(title, body);
+      item.addEventListener("click", () => showWish(wish));
+      listEl.append(item);
+    });
+    if (!wishes.length) listEl.innerHTML = '<p class="small">Aún no hay deseos. ¡Sé la primera persona en decorar el árbol!</p>';
+  }
+
+  async function start() {
+    if (SUPABASE_URL.startsWith("PEGA_AQUI") || SUPABASE_ANON_KEY.startsWith("PEGA_AQUI")) {
+      statusEl.textContent = "Falta conectar Supabase. Sigue la guía de instalación.";
+      counterEl.textContent = "Tu árbol está listo para recibir deseos.";
+      listEl.innerHTML = '<p class="small">Cuando conectes la base de datos, aquí aparecerán los mensajes de todos.</p>';
+      return;
+    }
+    const { createClient } = await import("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm");
+    supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    const { data, error } = await supabase.from("wishes").select("id,name,message,decoration,created_at").order("created_at", { ascending: false }).limit(300);
+    if (error) throw error;
+    wishes = (data || []).reverse();
+    render();
+    supabase.channel("public-wishes")
+      .on("postgres_changes", { event: "INSERT", schema: "public", table: "wishes" }, payload => {
+        if (!wishes.some(w => w.id === payload.new.id)) {
+          wishes.push(payload.new);
+          render();
+        }
+      }).subscribe();
+  }
+
+  form.addEventListener("submit", async event => {
+    event.preventDefault();
+    const name = nameInput.value.trim();
+    const message = messageInput.value.trim();
+    if (!name || !message) return;
+    if (message.length > 280 || name.length > 40) {
+      statusEl.textContent = "Revisa los límites: nombre hasta 40 y mensaje hasta 280 caracteres.";
+      return;
+    }
+    if (!supabase) {
+      statusEl.textContent = "Primero debes conectar Supabase siguiendo la guía.";
+      return;
+    }
+    submit.disabled = true;
+    statusEl.textContent = "Añadiendo tu deseo…";
+    const { error } = await supabase.from("wishes").insert({
+      name, message, decoration: selectedDecoration
+    });
+    submit.disabled = false;
+    if (error) {
+      statusEl.textContent = "No se pudo guardar. Inténtalo nuevamente en unos segundos.";
+      console.error(error);
+      return;
+    }
+    form.reset();
+    selectedDecoration = "ball";
+    document.querySelectorAll(".choice").forEach(b => b.classList.toggle("selected", b.dataset.decoration === "ball"));
+    statusEl.textContent = "¡Tu deseo ya forma parte del árbol! 🎄";
+  });
+
+  start().catch(error => {
+    console.error(error);
+    statusEl.textContent = "No se pudo conectar con la base de datos. Revisa la configuración.";
+    counterEl.textContent = "No se pudo cargar el árbol.";
+  });
+</script>
+</body>
+</html>
